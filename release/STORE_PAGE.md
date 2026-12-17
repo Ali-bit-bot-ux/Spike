@@ -2,6 +2,12 @@
 
 Заполнить в Developer Portal при загрузке. Обложки лежат рядом: `cover-landscape.png` (1920×1080), `cover-portrait.png` (800×1200), `cover-square.png` (800×800). Сборка: `spike-build.zip` (содержимое `app/dist`, `index.html` в корне архива).
 
+## Превью-видео
+
+- `preview-landscape.mp4` — 1920×1080 (16:9), 17,5 с, 30 fps, без звука, первая секунда — обложка.
+- `preview-portrait.mp4` — 1080×1620 (2:3), 17,5 с, 30 fps, без звука, кадр следует за мячом.
+- Это настоящий геймплей: играет бот, кадры сняты по одному с холста игры (`app/tools/record.mjs`).
+
 ## Название
 
 **Spike** — рабочее. Перед отправкой проверь поиском на CrazyGames, что название не занято; запасные варианты: **Spike Rally**, **Pixel Spike Volleyball**, **Summer Cup Volleyball**.
