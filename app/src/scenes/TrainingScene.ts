@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { exposeDebug, qaParam } from '../dev/Debug';
 import { SCENE } from '../core/Config';
 import { playMusic } from '../services/Music';
-import { PX_W, enterPixelMode } from '../core/PixelMode';
+import { PX_W, enterPixelMode, pxEdges } from '../core/PixelMode';
 import { TeamSim } from '../game/TeamSim';
 import { partnerProfile } from '../game/career';
 import { DRILLS, DrillRunner, applyTrainingResult, drillById, type DrillDef } from '../game/training';
@@ -146,10 +146,10 @@ export class TrainingScene extends Phaser.Scene {
     const hint = pxText(this, PX_W / 2, 35, t(def.hintKey), { color: 'muted', depth: 41 });
     fitPxText(hint, PX_W - 140, 1);
     this.result = pxText(this, PX_W / 2, 66, '', { color: 'gold', scale: 2, depth: 60 }).setVisible(false);
-    const exit = pxButton(this, 34, 22, 56, 26, t('training.exit'), () => this.exit(), { depth: 42 });
+    const exit = pxButton(this, pxEdges(this).left + 34, 22, 56, 26, t('training.exit'), () => this.exit(), { depth: 42 });
     exit.hit.setSize(62, 36);
     (exit.hit.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, 0, 62, 36);
-    const retry = pxButton(this, PX_W - 34, 22, 56, 26, t('training.retry'), () => this.scene.restart(), { depth: 42 });
+    const retry = pxButton(this, pxEdges(this).right - 34, 22, 56, 26, t('training.retry'), () => this.scene.restart(), { depth: 42 });
     retry.hit.setSize(62, 36);
     (retry.hit.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, 0, 62, 36);
 

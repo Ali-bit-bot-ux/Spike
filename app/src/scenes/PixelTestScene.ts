@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { exposeDebug } from '../dev/Debug';
 import { SCENE } from '../core/Config';
-import { PX_H, PX_W, enterPixelMode } from '../core/PixelMode';
+import { PX_H, PX_MAX_W, PX_SIDE, PX_W, enterPixelMode } from '../core/PixelMode';
 import { CELL_H, DOLL_ANIMS, FOOT_Y, animKey, buildDoll } from '../art/Doll';
 import { ensureSprites } from '../art/Sprites';
 import { drawPxCourt } from '../ui/px/PxCourt';
@@ -18,7 +18,7 @@ export class PixelTestScene extends Phaser.Scene {
     registerPxFonts(this);
     ensureSprites(this);
     drawPxCourt(this);
-    this.add.rectangle(0, 0, PX_W, PX_H, 0x0b0e16, 0.55).setOrigin(0).setDepth(6);
+    this.add.rectangle(-PX_SIDE, 0, PX_MAX_W, PX_H, 0x0b0e16, 0.55).setOrigin(0).setDepth(6);
     pxText(this, PX_W / 2, 8, 'PIXEL TEST · ТЕСТ ПИКСЕЛЕЙ', { color: 'gold', depth: 10 });
     const rows: Array<[string, 'left' | 'right' | 'boss']> = [['kira', 'left'], ['ren', 'right'], ['mika', 'boss']];
     rows.forEach(([hero, team], row) => {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PAL } from '../../art/Palette';
-import { PX_H, PX_W } from '../../core/PixelMode';
+import { PX_H, PX_W, pxEdges } from '../../core/PixelMode';
 import { fitPxText, pxText, setPxText, type PxColor } from './PxFont';
 import { pxButton, type PxButton } from './PxUi';
 
@@ -37,7 +37,7 @@ export class PxHud {
     this.bannerBg = scene.add.rectangle(PX_W / 2, 50, 300, 17, PAL.ink, 0.8).setStrokeStyle(1, PAL.gold, 1).setDepth(58).setVisible(false);
     this.banner = pxText(scene, PX_W / 2, 50, '', { color: 'gold', depth: 59 }).setVisible(false);
     this.hint = pxText(scene, PX_W / 2, PX_H - 6, '', { color: 'muted', depth: 41 });
-    this.pause = pxButton(scene, PX_W - 18, 16, 24, 22, 'II', onPause, { depth: 42 });
+    this.pause = pxButton(scene, pxEdges(scene).right - 18, 16, 24, 22, 'II', onPause, { depth: 42 });
     this.pause.hit.setSize(36, 34);
     (this.pause.hit.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, 0, 36, 34);
   }

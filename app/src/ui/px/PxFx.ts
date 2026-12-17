@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PAL } from '../../art/Palette';
-import { PX_H, PX_W } from '../../core/PixelMode';
+import { PX_H, PX_MAX_W, PX_SIDE, PX_W } from '../../core/PixelMode';
 import { pxSafe, fontKey, PX_FONT_SIZE, type PxColor } from './PxFont';
 
 interface Particle { img: Phaser.GameObjects.Image; vx: number; vy: number; life: number; max: number; g: number }
@@ -36,7 +36,7 @@ export class PxFx {
       this.labels.push({ text, life: 0, y0: 0 });
     }
     for (let i = 0; i < 3; i += 1) this.rings.push({ img: scene.add.image(0, 0, 'px-ring').setDepth(29).setVisible(false), life: 0 });
-    this.flash = scene.add.rectangle(0, 0, PX_W, PX_H, PAL.white, 1).setOrigin(0).setDepth(65).setAlpha(0).setVisible(false);
+    this.flash = scene.add.rectangle(-PX_SIDE, 0, PX_MAX_W, PX_H, PAL.white, 1).setOrigin(0).setDepth(65).setAlpha(0).setVisible(false);
   }
 
   /** Multiplier for the sim clock this frame: 0 in hitstop, <1 in slow motion. */

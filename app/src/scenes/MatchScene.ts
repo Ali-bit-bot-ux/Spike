@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { exposeDebug, qaParam } from '../dev/Debug';
 import { SCENE } from '../core/Config';
 import { playMusic } from '../services/Music';
-import { PX_W, enterPixelMode } from '../core/PixelMode';
+import { PX_W, enterPixelMode, pxEdges } from '../core/PixelMode';
 import { TeamSim } from '../game/TeamSim';
 import { keyLabel, sanitizeBindings } from '../services/bindings';
 import type { SaveData, Services } from '../services/types';
@@ -143,7 +143,7 @@ export class MatchScene extends Phaser.Scene {
     this.special = new PxSpecial(this, t, () => { void this.watchRefill(); });
     this.bubble = new PxBubble(this);
     // Float serve charges (Kaito, and the player after beating him).
-    this.floatLeft = this.sim.floatsLeft.left > 0 ? pxText(this, 8, 42, '', { color: 'sky', originX: 0, depth: 41 }) : undefined;
+    this.floatLeft = this.sim.floatsLeft.left > 0 ? pxText(this, pxEdges(this).left + 8, 42, '', { color: 'sky', originX: 0, depth: 41 }) : undefined;
     this.floatRight = this.sim.floatsLeft.right > 0 ? pxText(this, PX_W / 2 + 38, 26, '', { color: 'red', originX: 0, depth: 41 }) : undefined;
     // Story (R2): the opponent's line before the match; it fades by itself and never blocks play.
     const front = this.sim.state.teams.right[0];
@@ -154,7 +154,7 @@ export class MatchScene extends Phaser.Scene {
     this.tutorial = new Tutorial(this.save.settings.hints && this.save.stats.matches === 0 && !this.frozen);
     this.skipButton = undefined;
     if (this.tutorial.active) {
-      this.skipButton = pxButton(this, PX_W - 66, 16, 60, 22, t('tut.skip'), () => this.skipTutorial(), { depth: 42 });
+      this.skipButton = pxButton(this, pxEdges(this).right - 66, 16, 60, 22, t('tut.skip'), () => this.skipTutorial(), { depth: 42 });
       this.skipButton.hit.setSize(64, 34);
       (this.skipButton.hit.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, 0, 64, 34);
     }

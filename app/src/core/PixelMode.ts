@@ -1,67 +1,59 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from './Config';
+import { GAME_WIDTH } from './Config';
 
-/** Native pixel-art resolution (ART_BRIEF pivot): the match renders 1:1 into this canvas. */
+/** Pixel-art play area (ART_BRIEF pivot): every scene lays out in this 480x270 box. */
 export const PX_W = 480;
 export const PX_H = 270;
 /** World (sim) units per art pixel: TeamSim runs in 1280x720 space. */
 export const PX_K = PX_W / GAME_WIDTH;
+/** Widest canvas: on screens wider than 16:9 the sides show extra court/background. */
+export const PX_MAX_W = 640;
+/** Extra art on each side of the 480 play area in court textures (PX_MAX_W - PX_W) / 2. */
+export const PX_SIDE = (PX_MAX_W - PX_W) / 2;
 
-/** Integer scale is used only when it fills at least this share of the fitted size. */
-const MIN_COVERAGE = 0.85;
-
-let pixelMode = false;
 let hooked = false;
 
-/**
- * After Phaser FIT, snap the canvas to an integer multiple of device pixels when that
- * still fills the screen; otherwise keep FIT (nearest filtering hides most unevenness).
- */
-const snapInteger = (scale: Phaser.Scale.ScaleManager): void => {
-  if (!pixelMode) return;
-  const canvas = scale.canvas;
-  const pw = scale.parentSize.width;
-  const ph = scale.parentSize.height;
-  if (pw <= 0 || ph <= 0) return;
-  const dpr = window.devicePixelRatio || 1;
-  const fitW = Math.min(pw, (ph * PX_W) / PX_H);
-  const k = Math.floor(Math.min((pw * dpr) / PX_W, (ph * dpr) / PX_H));
-  const cssW = (PX_W * k) / dpr;
-  if (k < 1 || cssW < fitW * MIN_COVERAGE) return;
-  const cssH = (PX_H * k) / dpr;
-  canvas.style.width = `${cssW}px`;
-  canvas.style.height = `${cssH}px`;
-  // #game is a centring grid; margins would shift the canvas a second time.
-  canvas.style.marginLeft = '0px';
-  canvas.style.marginTop = '0px';
-  scale.updateBounds();
-  scale.displayScale.set(PX_W / scale.canvasBounds.width, PX_H / scale.canvasBounds.height);
+/** Canvas width for the parent's aspect ratio: 480 (16:9) up to 640 (wide phones). */
+const widthFor = (scale: Phaser.Scale.ScaleManager): number => {
+  const pw = scale.parentSize.width || window.innerWidth;
+  const ph = scale.parentSize.height || window.innerHeight;
+  if (pw <= 0 || ph <= 0) return PX_W;
+  const w = Math.round((PX_H * pw) / ph / 2) * 2;
+  return Math.max(PX_W, Math.min(PX_MAX_W, w));
 };
 
-const setMode = (scene: Phaser.Scene, pixel: boolean): void => {
+/** Horizontal camera offset that keeps the 480 play area centred in a wider canvas. */
+export const sideOffset = (scene: Phaser.Scene): number => Math.round((scene.scale.width - PX_W) / 2);
+
+/** Screen edges in play-area coordinates (for thumb controls and corner buttons). */
+export const pxEdges = (scene: Phaser.Scene): { left: number; right: number } => {
+  const ox = sideOffset(scene);
+  return { left: -ox, right: PX_W + ox };
+};
+
+const centre = (scene: Phaser.Scene): void => {
+  const cam = scene.cameras.main;
+  cam.setRoundPixels(true);
+  cam.setScroll(-sideOffset(scene), 0);
+};
+
+/**
+ * Every scene calls this first in create(): canvas 270 px tall, width from the screen's
+ * aspect (FIT fills the screen; nearest filtering keeps pixels crisp), camera centred.
+ */
+export const enterPixelMode = (scene: Phaser.Scene): void => {
   const scale = scene.scale;
   if (!hooked) {
     hooked = true;
-    scale.on(Phaser.Scale.Events.RESIZE, () => snapInteger(scale));
+    // Rotation / window resize: re-fit the width and re-centre every running scene.
+    scale.on(Phaser.Scale.Events.RESIZE, () => {
+      const w = widthFor(scale);
+      if (w !== scale.width) { scale.setGameSize(w, PX_H); return; }
+      for (const s of scene.game.scene.getScenes(true)) centre(s);
+    });
   }
-  pixelMode = pixel;
-  scale.canvas.style.imageRendering = pixel ? 'pixelated' : '';
-  const [w, h] = pixel ? [PX_W, PX_H] : [GAME_WIDTH, GAME_HEIGHT];
-  if (scale.width !== w || scale.height !== h) scale.setGameSize(w, h);
-  else scale.refresh();
-  if (pixel) scene.cameras.main.setRoundPixels(true);
-};
-
-/** Pixel scenes (match, pixel test) call this first thing in create(). */
-export const enterPixelMode = (scene: Phaser.Scene): void => setMode(scene, true);
-
-/** Legacy 1280x720 scenes call this first thing in create(). */
-export const enterHiResMode = (scene: Phaser.Scene): void => setMode(scene, false);
-
-export const isPixelMode = (): boolean => pixelMode;
-
-/** CSS px per game px of the current canvas (for 44 CSS px touch targets). */
-export const cssPerGamePx = (scene: Phaser.Scene): number => {
-  const rect = scene.game.canvas.getBoundingClientRect();
-  return rect.width > 0 ? rect.width / scene.scale.width : 1;
+  scale.canvas.style.imageRendering = 'pixelated';
+  const w = widthFor(scale);
+  if (scale.width !== w || scale.height !== PX_H) scale.setGameSize(w, PX_H);
+  centre(scene);
 };

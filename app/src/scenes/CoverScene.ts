@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { SCENE } from '../core/Config';
-import { enterPixelMode } from '../core/PixelMode';
+import { PX_SIDE, enterPixelMode } from '../core/PixelMode';
 import { exposeDebug, qaParam } from '../dev/Debug';
 import { CELL_H, FOOT_Y, animKey, buildDoll } from '../art/Doll';
 import { PAL } from '../art/Palette';
@@ -31,7 +31,7 @@ export class CoverScene extends Phaser.Scene {
     ensureCourtTextures(this, 'night');
 
     // One pixel density: the court at 1x, the camera zoomed x2 on the net.
-    this.add.image(0, 0, courtKey('night')).setOrigin(0);
+    this.add.image(-PX_SIDE, 0, courtKey('night')).setOrigin(0);
     this.add.image(PXC.NET_X - 6, 0, 'px-net').setOrigin(0);
     const visH = h / 2;
     const cx = PXC.NET_X;

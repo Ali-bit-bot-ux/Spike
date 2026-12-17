@@ -1,10 +1,15 @@
 import Phaser from 'phaser';
 import { PAL, css } from '../../art/Palette';
-import { PX_H, PX_K, PX_W } from '../../core/PixelMode';
+import { PX_H, PX_K, PX_MAX_W, PX_SIDE, PX_W } from '../../core/PixelMode';
 import { COURT } from '../../game/Sim';
 import { paintBeach, paintNight } from './PxCourts';
 
 /** Court geometry in art pixels (sim units x PX_K). */
+/** Court art spans the widest canvas: play area 0..480 plus PX_SIDE on each side. */
+const L = -PX_SIDE;
+const R = PX_W + PX_SIDE;
+const TW = PX_MAX_W;
+
 export const PXC = {
   FLOOR: Math.round(COURT.FLOOR * PX_K),
   NET_X: Math.round(COURT.NET_X * PX_K),
@@ -42,16 +47,18 @@ export const paintLines = (ctx: CanvasRenderingContext2D, color: number): void =
 };
 
 export const paintGym = (ctx: CanvasRenderingContext2D): void => {
+  ctx.save();
+  ctx.translate(PX_SIDE, 0);
   const fill = (color: number, x: number, y: number, w: number, h: number): void => {
     ctx.fillStyle = css(color);
     ctx.fillRect(x, y, w, h);
   };
   // Wall: dark top band, panelled middle, padded lower band.
-  fill(PAL.wallDark, 0, 0, PX_W, PXC.HORIZON);
-  fill(PAL.wall, 0, 40, PX_W, PXC.HORIZON - 40);
-  for (let x = 0; x < PX_W; x += 40) fill(PAL.wallDark, x, 40, 1, PXC.HORIZON - 70);
+  fill(PAL.wallDark, L, 0, TW, PXC.HORIZON);
+  fill(PAL.wall, L, 40, TW, PXC.HORIZON - 40);
+  for (let x = (0) - Math.ceil(PX_SIDE / 40) * 40; x < R; x += 40) fill(PAL.wallDark, x, 40, 1, PXC.HORIZON - 70);
   // High windows with a cool sky.
-  for (let x = 18; x < PX_W; x += 80) {
+  for (let x = (18) - Math.ceil(PX_SIDE / 80) * 80; x < R; x += 80) {
     fill(PAL.ink, x - 1, 7, 42, 26);
     fill(PAL.skyDark, x, 8, 40, 24);
     fill(PAL.sky, x, 8, 40, 9);
@@ -59,37 +66,38 @@ export const paintGym = (ctx: CanvasRenderingContext2D): void => {
     fill(PAL.ink, x, 19, 40, 1);
   }
   // Pennant string.
-  for (let x = 4; x < PX_W; x += 12) {
-    const c = [PAL.gold, PAL.teal, PAL.red, PAL.cream][(x / 12) % 4 | 0];
+  for (let x = (4) - Math.ceil(PX_SIDE / 12) * 12; x < R; x += 12) {
+    const c = [PAL.gold, PAL.teal, PAL.red, PAL.cream][(((Math.floor(x / 12) % 4) + 4) % 4)];
     fill(PAL.ink, x, 44, 9, 1);
     for (let r = 0; r < 5; r += 1) fill(c, x + r, 45 + r, 9 - r * 2, 1);
   }
   // Bleachers: stepped rows with dotted crowd heads.
   for (let row = 0; row < 4; row += 1) {
     const y = 120 + row * 14;
-    fill(PAL.wallLight, 0, y, PX_W, 3);
-    fill(PAL.wallDark, 0, y + 3, PX_W, 11);
-    for (let x = 2 + (row % 2) * 4; x < PX_W; x += 8) {
+    fill(PAL.wallLight, L, y, TW, 3);
+    fill(PAL.wallDark, L, y + 3, TW, 11);
+    for (let x = (2 + (row % 2) * 4) - Math.ceil(PX_SIDE / 8) * 8; x < R; x += 8) {
       if (noise(x, row) < 0.35) continue;
-      const shirt = [PAL.red, PAL.teal, PAL.gold, PAL.cream, PAL.purple, PAL.sky][Math.floor(noise(row, x) * 6)];
+      const shirt = [PAL.red, PAL.teal, PAL.gold, PAL.cream, PAL.purple, PAL.sky][Math.min(5, Math.floor(noise(row, x) * 6))];
       fill(PAL.skinShade, x + 1, y - 4, 3, 3);
       fill(shirt, x, y - 1, 5, 4);
     }
   }
-  fill(PAL.ink, 0, PXC.HORIZON - 14, PX_W, 2);
-  fill(PAL.redDark, 0, PXC.HORIZON - 12, PX_W, 12);
-  for (let x = 0; x < PX_W; x += 32) fill(PAL.red, x + 2, PXC.HORIZON - 11, 28, 4);
+  fill(PAL.ink, L, PXC.HORIZON - 14, TW, 2);
+  fill(PAL.redDark, L, PXC.HORIZON - 12, TW, 12);
+  for (let x = (0) - Math.ceil(PX_SIDE / 32) * 32; x < R; x += 32) fill(PAL.red, x + 2, PXC.HORIZON - 11, 28, 4);
   // Wooden floor: boards with grain, darker toward the viewer.
   for (let y = PXC.HORIZON; y < PX_H; y += 1) {
     const band = Math.floor((y - PXC.HORIZON) / 5);
     const base = band % 2 === 0 ? PAL.wood : PAL.woodMid;
-    fill(y > 250 ? PAL.woodMid : base, 0, y, PX_W, 1);
-    for (let x = (band * 37) % 61; x < PX_W; x += 61) fill(PAL.woodDark, x, y, 1, 1);
-    for (let x = 0; x < PX_W; x += 3) if (noise(x, y) > 0.93) fill(PAL.woodDark, x, y, 2, 1);
+    fill(y > 250 ? PAL.woodMid : base, L, y, TW, 1);
+    for (let x = ((band * 37) % 61) - Math.ceil(PX_SIDE / 61) * 61; x < R; x += 61) fill(PAL.woodDark, x, y, 1, 1);
+    for (let x = (0) - Math.ceil(PX_SIDE / 3) * 3; x < R; x += 3) if (noise(x, y) > 0.93) fill(PAL.woodDark, x, y, 2, 1);
   }
-  fill(PAL.woodDark, 0, PXC.HORIZON, PX_W, 1);
+  fill(PAL.woodDark, L, PXC.HORIZON, TW, 1);
   paintLines(ctx, PAL.cream);
-  fill(PAL.ink, 0, PX_H - 1, PX_W, 1);
+  fill(PAL.ink, L, PX_H - 1, TW, 1);
+  ctx.restore();
 };
 
 const paintNet = (ctx: CanvasRenderingContext2D): void => {
@@ -131,13 +139,13 @@ export const courtKey = (court: string): string => `px-${court === 'beach' || co
 
 export const ensureCourtTextures = (scene: Phaser.Scene, court: string = 'gym'): void => {
   const key = courtKey(court);
-  makeTexture(scene, key, PX_W, key === 'px-beach' ? paintBeach : key === 'px-night' ? paintNight : paintGym);
+  makeTexture(scene, key, PX_MAX_W, key === 'px-beach' ? paintBeach : key === 'px-night' ? paintNight : paintGym);
   makeTexture(scene, 'px-net', 12, paintNet);
 };
 
 /** Background (depth 0) and net (depth 5: in front of players, behind the ball). */
 export const drawPxCourt = (scene: Phaser.Scene, court: string = 'gym'): void => {
   ensureCourtTextures(scene, court);
-  scene.add.image(0, 0, courtKey(court)).setOrigin(0, 0).setDepth(0);
+  scene.add.image(L, 0, courtKey(court)).setOrigin(0, 0).setDepth(0);
   scene.add.image(PXC.NET_X - 6, 0, 'px-net').setOrigin(0, 0).setDepth(5);
 };

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { exposeDebug, qaParam } from '../dev/Debug';
 import { SCENE } from '../core/Config';
 import { playMusic } from '../services/Music';
-import { PX_H, PX_W, enterPixelMode } from '../core/PixelMode';
+import { PX_H, PX_MAX_W, PX_SIDE, PX_W, enterPixelMode } from '../core/PixelMode';
 import {
   ACTIONS, ACTION_KEYS, DEFAULT_BINDINGS, keyFromEvent, keyLabel, sanitizeBindings, type BindingAction,
 } from '../services/bindings';
@@ -73,8 +73,8 @@ export class SettingsScene extends Phaser.Scene {
     exposeDebug({ game: this.game, scene: this, services: this.services, save: this.save });
     const t = (key: string): string => this.services.i18n.t(key);
 
-    this.add.image(0, 0, 'px-gym').setOrigin(0);
-    this.add.rectangle(0, 0, PX_W, PX_H, PAL.ink, 0.72).setOrigin(0);
+    this.add.image(-PX_SIDE, 0, 'px-gym').setOrigin(0);
+    this.add.rectangle(-PX_SIDE, 0, PX_MAX_W, PX_H, PAL.ink, 0.72).setOrigin(0);
     const g = this.add.graphics();
     g.fillStyle(PAL.ink, 1).fillRect(29, 3, 422, 264);
     g.fillStyle(PAL.night, 1).fillRect(30, 4, 420, 262);

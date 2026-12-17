@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { exposeDebug } from '../dev/Debug';
 import { SCENE } from '../core/Config';
 import { playMusic } from '../services/Music';
-import { PX_H, PX_W, enterPixelMode } from '../core/PixelMode';
+import { PX_H, PX_MAX_W, PX_SIDE, PX_W, enterPixelMode, pxEdges } from '../core/PixelMode';
 import { CAREER, courtThreshold, nextNode, nodeStatus, totalStars, type CareerNode } from '../game/career';
 import { HEROES, abilityById, type HeroDef } from '../game/content';
 import type { SaveData, Services } from '../services/types';
@@ -53,13 +53,14 @@ export class HubScene extends Phaser.Scene {
     exposeDebug({ game: this.game, scene: this, services: this.services, save: this.save });
     const t = (key: string): string => this.services.i18n.t(key);
 
-    this.add.image(0, 0, 'px-gym').setOrigin(0);
-    this.add.rectangle(0, 0, PX_W, PX_H, PAL.ink, 0.7).setOrigin(0);
-    const back = pxButton(this, 34, 16, 56, 22, t('common.back'), () => this.scene.start(SCENE.TITLE));
+    this.add.image(-PX_SIDE, 0, 'px-gym').setOrigin(0);
+    this.add.rectangle(-PX_SIDE, 0, PX_MAX_W, PX_H, PAL.ink, 0.7).setOrigin(0);
+    const edge = pxEdges(this);
+    const back = pxButton(this, edge.left + 34, 16, 56, 22, t('common.back'), () => this.scene.start(SCENE.TITLE));
     this.widen(back, 62);
     pxText(this, PX_W / 2, 16, t('hub.title'), { color: 'gold', scale: 2 });
     const stars = t('hub.stars').replace('{n}', String(totalStars(this.save))).replace('{m}', String(CAREER.length * 3));
-    pxText(this, PX_W - 8, 16, stars, { originX: 1 });
+    pxText(this, edge.right - 8, 16, stars, { originX: 1 });
 
     const current = nextNode(this.save);
     CAREER.forEach((node, index) => {
@@ -145,7 +146,7 @@ export class HubScene extends Phaser.Scene {
     const t = (key: string): string => this.services.i18n.t(key);
     const depth = 100;
     const add = <T extends Phaser.GameObjects.GameObject>(obj: T): T => { this.picker.push(obj); return obj; };
-    add(this.add.rectangle(0, 0, PX_W, PX_H, PAL.ink, 0.8).setOrigin(0).setDepth(depth).setInteractive());
+    add(this.add.rectangle(-PX_SIDE, 0, PX_MAX_W, PX_H, PAL.ink, 0.8).setOrigin(0).setDepth(depth).setInteractive());
     const pw = 460;
     const ph = 258;
     const x0 = (PX_W - pw) / 2;

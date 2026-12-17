@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { exposeDebug } from '../dev/Debug';
 import { SCENE } from '../core/Config';
 import { playMusic, renderTrack } from '../services/Music';
-import { PX_W, enterPixelMode } from '../core/PixelMode';
+import { PX_W, enterPixelMode, pxEdges } from '../core/PixelMode';
 import type { SaveData, Services } from '../services/types';
 import { nextNode } from '../game/career';
 import { TeamSim, AI_MEDIUM } from '../game/TeamSim';
@@ -71,7 +71,7 @@ export class TitleScene extends Phaser.Scene {
           : () => { this.registry.remove('trainingConfig'); this.scene.start(SCENE.TRAINING); };
       this.secondary.push({ key, button: pxButton(this, PX_W / 2 + (i - 1) * 104, 176, 98, 26, '', onClick, { depth: 42 }) });
     });
-    this.lang = pxButton(this, PX_W - 30, 16, 50, 22, '', () => this.toggleLang(), { depth: 42 });
+    this.lang = pxButton(this, pxEdges(this).right - 30, 16, 50, 22, '', () => this.toggleLang(), { depth: 42 });
     this.lang.hit.setSize(56, 34);
     (this.lang.hit.input!.hitArea as Phaser.Geom.Rectangle).setTo(0, 0, 56, 34);
     this.refreshTexts();

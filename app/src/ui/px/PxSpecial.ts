@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
+import { pxEdges } from '../../core/PixelMode';
 import { PAL } from '../../art/Palette';
 import { METER } from '../../game/content';
 import type { SideAbility } from '../../game/Abilities';
 import { fitPxText, pxText, setPxText } from './PxFont';
 import { pxButton, showPxButton, type PxButton } from './PxUi';
 
-const X = 8;
 const Y = 30;
 const W = 70;
 
@@ -18,8 +18,12 @@ export class PxSpecial {
   readonly adButton: PxButton;
   private g: Phaser.GameObjects.Graphics;
   private clock = 0;
+  /** Left screen edge + margin (the canvas may be wider than the play area). */
+  private X: number;
 
   constructor(scene: Phaser.Scene, private t: (key: string) => string, onAd: () => void) {
+    this.X = pxEdges(scene).left + 8;
+    const X = this.X;
     this.g = scene.add.graphics().setDepth(41);
     this.label = pxText(scene, X, Y - 8, '', { originX: 0, depth: 41 });
     this.adButton = pxButton(scene, X + W + 30, Y + 2, 52, 18, t('ads.charge'), onAd, { primary: true, depth: 42 });
@@ -29,6 +33,7 @@ export class PxSpecial {
   }
 
   update(side: SideAbility, ready: boolean, dt: number): void {
+    const X = this.X;
     this.clock += dt;
     const ratio = Math.min(1, side.meter / METER.max);
     const name = side.def ? this.t(side.def.nameKey) : this.t('touch.special');

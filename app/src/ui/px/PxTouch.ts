@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { PAL } from '../../art/Palette';
-import { PX_H, PX_W } from '../../core/PixelMode';
+import { PX_H, pxEdges } from '../../core/PixelMode';
 import { pxText } from './PxFont';
 
 export type PxTouchAction = 'jump' | 'hit' | 'pass' | 'block' | 'special';
@@ -15,12 +15,13 @@ export interface PxTouchButton {
   zone: Phaser.GameObjects.Zone;
 }
 
-const LAYOUT: Record<PxTouchAction, { x: number; y: number; r: number }> = {
-  hit: { x: PX_W - 40, y: PX_H - 50, r: 25 },
-  jump: { x: PX_W - 96, y: PX_H - 30, r: 21 },
-  block: { x: PX_W - 92, y: PX_H - 84, r: 17 },
-  special: { x: PX_W - 40, y: PX_H - 104, r: 17 },
-  pass: { x: PX_W - 142, y: PX_H - 60, r: 17 },
+/** Offsets from the right screen edge (dx) and the bottom (y). */
+const LAYOUT: Record<PxTouchAction, { dx: number; y: number; r: number }> = {
+  hit: { dx: 40, y: PX_H - 50, r: 25 },
+  jump: { dx: 96, y: PX_H - 30, r: 21 },
+  block: { dx: 92, y: PX_H - 84, r: 17 },
+  special: { dx: 40, y: PX_H - 104, r: 17 },
+  pass: { dx: 142, y: PX_H - 60, r: 17 },
 };
 
 /**
@@ -34,6 +35,7 @@ export class PxTouch {
   passPressed = false;
   blockHeld = false;
   readonly origin = { x: 58, y: PX_H - 54 };
+  private edges: { left: number; right: number };
   readonly buttons: PxTouchButton[] = [];
   private base: Phaser.GameObjects.Graphics;
   private knob: Phaser.GameObjects.Graphics;
@@ -43,13 +45,17 @@ export class PxTouch {
   private static readonly R = 30;
 
   constructor(scene: Phaser.Scene, private blocked: () => boolean, labelFor: (a: PxTouchAction) => string, private onSpecial: () => void = () => undefined) {
+    // Thumb controls hug the real screen edges, also on canvases wider than the play area.
+    this.edges = pxEdges(scene);
+    this.origin.x = this.edges.left + 58;
     this.base = scene.add.graphics().setDepth(50).setPosition(this.origin.x, this.origin.y);
     this.base.fillStyle(PAL.ink, 0.45).fillCircle(0, 0, PxTouch.R);
     this.base.lineStyle(2, PAL.cream, 0.5).strokeCircle(0, 0, PxTouch.R);
     this.knob = scene.add.graphics().setDepth(51);
     this.knob.fillStyle(PAL.cream, 0.55).fillCircle(0, 0, 11);
     for (const action of ['hit', 'jump', 'pass', 'block', 'special'] as PxTouchAction[]) {
-      const { x, y, r } = LAYOUT[action];
+      const { dx, y, r } = LAYOUT[action];
+      const x = this.edges.right - dx;
       const g = scene.add.graphics().setDepth(50).setPosition(x, y);
       const label = pxText(scene, x, y, labelFor(action), { color: action === 'hit' ? 'gold' : 'cream', depth: 51 });
       const zone = scene.add.zone(x, y, r * 2 + 6, r * 2 + 6).setDepth(52).setInteractive();
@@ -123,7 +129,7 @@ export class PxTouch {
   private onDown(pointer: Phaser.Input.Pointer): void {
     if (this.joyPointer !== -1 || this.blocked()) return;
     // Any touch on the left 45% of the screen grabs the stick.
-    if (pointer.x < PX_W * 0.45 && pointer.y > 40) {
+    if (pointer.worldX < this.edges.left + (this.edges.right - this.edges.left) * 0.45 && pointer.worldY > 40) {
       this.joyPointer = pointer.id;
       this.updateJoy(pointer);
     }
@@ -147,8 +153,8 @@ export class PxTouch {
   }
 
   private updateJoy(pointer: Phaser.Input.Pointer): void {
-    const dx = pointer.x - this.origin.x;
-    const dy = pointer.y - this.origin.y;
+    const dx = pointer.worldX - this.origin.x;
+    const dy = pointer.worldY - this.origin.y;
     const length = Math.hypot(dx, dy);
     const max = PxTouch.R;
     const k = length > max ? max / length : 1;

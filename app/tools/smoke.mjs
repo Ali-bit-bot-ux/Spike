@@ -134,7 +134,8 @@ const run = async ({ send, errors }) => {
       const top = texts.sort((a, b) => b.depth - a.depth)[0];
       if (!top) return null;
       const r = scene.game.canvas.getBoundingClientRect();
-      return { x: r.x + top.x * r.width / scene.scale.width, y: r.y + top.y * r.height / scene.scale.height };
+      const cam = scene.cameras.main;
+      return { x: r.x + (top.x - cam.scrollX) * r.width / scene.scale.width, y: r.y + (top.y - cam.scrollY) * r.height / scene.scale.height };
     })()`);
     if (!point) return false;
     for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
@@ -225,7 +226,7 @@ const run = async ({ send, errors }) => {
   await open('scene=match&touch=1', 'Match');
   await waitRally();
   const stick = await match(`(() => { const r = m.game.canvas.getBoundingClientRect(); const k = r.width / m.scale.width;
-    const j = m.touch.buttons.find((b) => b.action === 'jump'); return { sx: r.x + m.touch.origin.x * k, sy: r.y + m.touch.origin.y * k, jx: r.x + j.x * k, jy: r.y + j.y * k, d: j.r * 2 * k }; })()`);
+    const j = m.touch.buttons.find((b) => b.action === 'jump'); const ox = m.cameras.main.scrollX; return { sx: r.x + (m.touch.origin.x - ox) * k, sy: r.y + m.touch.origin.y * k, jx: r.x + (j.x - ox) * k, jy: r.y + j.y * k, d: j.r * 2 * k }; })()`);
   const tx0 = await match('m.sim.state.teams.left[m.sim.state.active.left].x');
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: stick.sx, y: stick.sy, id: 1 }] });
   await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: stick.sx + 40, y: stick.sy, id: 1 }] });
@@ -241,7 +242,7 @@ const run = async ({ send, errors }) => {
   check('touch: JUMP button >= 44 CSS px', stick.d >= 44, `${stick.d.toFixed(1)} px`);
   await open('scene=match&touch=1', 'Match');
   await sleep(300);
-  const hitBtn = await match(`(() => { const r = m.game.canvas.getBoundingClientRect(); const k = r.width / m.scale.width; const c = m.touch.buttons.find((b) => b.action === 'hit'); return { x: r.x + c.x * k, y: r.y + c.y * k }; })()`);
+  const hitBtn = await match(`(() => { const r = m.game.canvas.getBoundingClientRect(); const k = r.width / m.scale.width; const c = m.touch.buttons.find((b) => b.action === 'hit'); return { x: r.x + (c.x - m.cameras.main.scrollX) * k, y: r.y + c.y * k }; })()`);
   await shot('touch-serve-844');
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: hitBtn.x, y: hitBtn.y, id: 3 }] });
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -251,12 +252,13 @@ const run = async ({ send, errors }) => {
   await waitRally();
   await match(`(m.sim.abilities.sides.left.meter = 100, true)`);
   await sleep(100);
-  const sup = await match(`(() => { const r = m.game.canvas.getBoundingClientRect(); const k = r.width / m.scale.width; const c = m.touch.buttons.find((b) => b.action === 'special'); return { x: r.x + c.x * k, y: r.y + c.y * k, d: c.r * 2 * k }; })()`);
+  const sup = await match(`(() => { const r = m.game.canvas.getBoundingClientRect(); const k = r.width / m.scale.width; const c = m.touch.buttons.find((b) => b.action === 'special'); return { x: r.x + (c.x - m.cameras.main.scrollX) * k, y: r.y + c.y * k, d: c.r * 2 * k }; })()`);
   await shot('touch-ready-844');
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sup.x, y: sup.y, id: 4 }] });
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await sleep(100);
   check('touch: SUPER activates special', await match(`m.sim.abilities.sides.left.armed || m.sim.abilities.sides.left.cooldown > 0`), JSON.stringify(sup));
+  check('mobile: canvas fills a wide phone screen (no side bars)', await match(`(() => { const r = m.game.canvas.getBoundingClientRect(); return r.width >= innerWidth * 0.97 || r.height >= innerHeight * 0.99 && m.scale.width > 480; })()`));
   check('mobile: no page scroll', await evalJs('document.scrollingElement.scrollTop === 0 && getComputedStyle(document.body).touchAction === "none"'));
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
 

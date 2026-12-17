@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { PX_H, PX_MAX_W, PX_SIDE, PX_W } from '../../core/PixelMode';
 import { PAL } from '../../art/Palette';
 import { fitPxText, pxText, type PxColor } from './PxFont';
 
@@ -69,8 +70,9 @@ export interface PxModal {
 
 /** Dimmed overlay + panel; buttons 32 px tall (>= 44 CSS px at 844x390). */
 export const pxModal = (scene: Phaser.Scene, opts: PxModalOptions, depth = 90): PxModal => {
-  const W = scene.scale.width;
-  const H = scene.scale.height;
+  // Centred on the 480 play area; the dim covers the widest canvas.
+  const W = PX_W;
+  const H = PX_H;
   const lines = opts.lines ?? [];
   const bw = opts.row ? 96 : 150;
   const bh = 32;
@@ -82,7 +84,7 @@ export const pxModal = (scene: Phaser.Scene, opts: PxModalOptions, depth = 90): 
   const x0 = Math.round(W / 2 - width / 2);
   const y0 = Math.round(H / 2 - height / 2);
   const objects: Phaser.GameObjects.GameObject[] = [];
-  const dim = scene.add.rectangle(0, 0, W, H, PAL.ink, 0.6).setOrigin(0).setDepth(depth).setInteractive();
+  const dim = scene.add.rectangle(-PX_SIDE, 0, PX_MAX_W, H, PAL.ink, 0.6).setOrigin(0).setDepth(depth).setInteractive();
   const g = scene.add.graphics().setDepth(depth);
   g.fillStyle(PAL.ink, 1).fillRect(x0 - 1, y0 - 1, width + 2, height + 2);
   g.fillStyle(PAL.night, 1).fillRect(x0, y0, width, height);
