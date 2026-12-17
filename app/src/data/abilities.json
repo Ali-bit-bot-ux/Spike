@@ -1,0 +1,10 @@
+[
+  {"id": "power_spike", "nameKey": "ability.power_spike.name", "type": "next_hit", "duration": 0, "cooldown": 8, "params": {"power": 1.3, "pierceBlock": 0.5}},
+  {"id": "dash", "nameKey": "ability.dash.name", "type": "movement", "duration": 4, "cooldown": 8, "params": {"speed": 1.25}},
+  {"id": "perfect_receive", "nameKey": "ability.perfect_receive.name", "type": "next_receive", "duration": 0, "cooldown": 7, "params": {"quality": 1.0}},
+  {"id": "wide_block", "nameKey": "ability.wide_block.name", "type": "next_block", "duration": 0, "cooldown": 9, "params": {"width": 1.6}},
+  {"id": "power_serve", "nameKey": "ability.power_serve.name", "type": "next_serve", "duration": 0, "cooldown": 9, "params": {"power": 1.3, "curve": 0.2}},
+  {"id": "feint", "nameKey": "ability.feint.name", "type": "next_hit", "duration": 0, "cooldown": 8, "params": {"short": true}},
+  {"id": "boost", "nameKey": "ability.boost.name", "type": "next_action", "duration": 0, "cooldown": 8, "params": {"quality": 1.15}},
+  {"id": "team_buff", "nameKey": "ability.team_buff.name", "type": "team", "duration": 5, "cooldown": 12, "params": {"speed": 1.1}}
+]

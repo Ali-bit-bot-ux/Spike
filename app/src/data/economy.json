@@ -1,0 +1,15 @@
+{
+  "careerFirst": { "base": 90, "perStar": 20 },
+  "careerRepeat": { "base": 30, "perStar": 5 },
+  "quick": { "low": 30, "medium": 45, "hard": 60 },
+  "trainingFirst": 30,
+  "prices": { "skin": 300, "ball": 150, "court": 300 },
+  "starUnlocks": {
+    "beach": 6,
+    "sora": 8,
+    "yui": 12,
+    "night": 14,
+    "aoi": 16
+  },
+  "bossUnlocks": { "c5": "mika", "c10": "kaito" }
+}

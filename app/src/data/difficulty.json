@@ -1,0 +1,49 @@
+{
+  "quick": {
+    "low": {
+      "speed": 0.65,
+      "reaction": 0.32,
+      "miss": 0.22,
+      "reach": 64,
+      "block": 0.3
+    },
+    "medium": {
+      "speed": 0.78,
+      "reaction": 0.22,
+      "miss": 0.14,
+      "reach": 70,
+      "block": 0.45
+    },
+    "hard": {
+      "speed": 0.9,
+      "reaction": 0.14,
+      "miss": 0.08,
+      "reach": 76,
+      "block": 0.6
+    }
+  },
+  "career": {
+    "levels": 9,
+    "from": "low",
+    "to": "hard"
+  },
+  "partner": "medium",
+  "boss": {
+    "reach": 4,
+    "chargeMul": 1.25
+  },
+  "playerProxy": {
+    "speed": 1.0,
+    "reaction": 0.12,
+    "miss": 0.06,
+    "reach": 92,
+    "block": 0.5
+  },
+  "passive": {
+    "speed": 0,
+    "reaction": 99,
+    "miss": 1,
+    "reach": 0,
+    "block": 0
+  }
+}

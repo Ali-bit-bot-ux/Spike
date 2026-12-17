@@ -1,0 +1,15 @@
+# Dependencies and build output
+node_modules/
+app/dist/
+
+# Local-only material (not for the public repo)
+/shots/
+/sandbox/
+/refs/
+/assets/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json

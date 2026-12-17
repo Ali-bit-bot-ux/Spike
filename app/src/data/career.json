@@ -1,0 +1,12 @@
+[
+  {"id": "c1", "order": 1, "court": "gym", "opponent": "ren", "difficulty": 1, "boss": false, "objectives": ["win", "special:1", "streak:3"]},
+  {"id": "c2", "order": 2, "court": "gym", "opponent": "taro", "difficulty": 2, "boss": false, "objectives": ["win", "aces:1", "spikes:2"]},
+  {"id": "c3", "order": 3, "court": "gym", "opponent": "aoi", "difficulty": 3, "boss": false, "objectives": ["win", "diff:5", "special:2"]},
+  {"id": "c4", "order": 4, "court": "gym", "opponent": "yui", "difficulty": 4, "boss": false, "objectives": ["win", "blocks:1", "streak:4"]},
+  {"id": "c5", "order": 5, "court": "beach", "opponent": "mika", "difficulty": 5, "boss": true, "objectives": ["win", "spikes:3", "diff:3"], "unlocks": "mika"},
+  {"id": "c6", "order": 6, "court": "beach", "opponent": "sora", "difficulty": 5, "boss": false, "objectives": ["win", "aces:2", "special:2"]},
+  {"id": "c7", "order": 7, "court": "beach", "opponent": "kira", "difficulty": 6, "boss": false, "objectives": ["win", "diff:5", "streak:4"]},
+  {"id": "c8", "order": 8, "court": "night", "opponent": "taro", "difficulty": 7, "boss": false, "objectives": ["win", "blocks:2", "spikes:3"]},
+  {"id": "c9", "order": 9, "court": "night", "opponent": "aoi", "difficulty": 8, "boss": false, "objectives": ["win", "aces:2", "diff:4"]},
+  {"id": "c10", "order": 10, "court": "night", "opponent": "kaito", "difficulty": 9, "boss": true, "objectives": ["win", "spikes:4", "streak:5"], "unlocks": "kaito"}
+]

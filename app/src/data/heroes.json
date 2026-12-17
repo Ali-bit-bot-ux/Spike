@@ -1,0 +1,167 @@
+[
+  {
+    "id": "kira",
+    "nameKey": "hero.kira.name",
+    "roleKey": "hero.kira.role",
+    "abilityId": "power_spike",
+    "starter": true,
+    "unlock": {
+      "type": "starter"
+    },
+    "stats": {
+      "speed": 0.95,
+      "power": 1.15,
+      "jump": 1.0,
+      "receive": 0.9,
+      "block": 0.95
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "ren",
+    "nameKey": "hero.ren.name",
+    "roleKey": "hero.ren.role",
+    "abilityId": "dash",
+    "starter": true,
+    "unlock": {
+      "type": "starter"
+    },
+    "stats": {
+      "speed": 1.12,
+      "power": 0.95,
+      "jump": 1.0,
+      "receive": 0.95,
+      "block": 0.9
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "taro",
+    "nameKey": "hero.taro.name",
+    "roleKey": "hero.taro.role",
+    "abilityId": "perfect_receive",
+    "starter": true,
+    "unlock": {
+      "type": "starter"
+    },
+    "stats": {
+      "speed": 0.98,
+      "power": 0.92,
+      "jump": 0.95,
+      "receive": 1.08,
+      "block": 1.0
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "mika",
+    "nameKey": "hero.mika.name",
+    "roleKey": "hero.mika.role",
+    "abilityId": "wide_block",
+    "starter": false,
+    "unlock": {
+      "type": "boss",
+      "match": "c5"
+    },
+    "stats": {
+      "speed": 0.92,
+      "power": 1.0,
+      "jump": 1.08,
+      "receive": 0.95,
+      "block": 1.15
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "sora",
+    "nameKey": "hero.sora.name",
+    "roleKey": "hero.sora.role",
+    "abilityId": "power_serve",
+    "starter": false,
+    "unlock": {
+      "type": "stars",
+      "stars": 8
+    },
+    "stats": {
+      "speed": 1.0,
+      "power": 1.08,
+      "jump": 0.95,
+      "receive": 1.0,
+      "block": 0.95
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "yui",
+    "nameKey": "hero.yui.name",
+    "roleKey": "hero.yui.role",
+    "abilityId": "feint",
+    "starter": false,
+    "unlock": {
+      "type": "stars",
+      "stars": 12
+    },
+    "stats": {
+      "speed": 1.05,
+      "power": 0.95,
+      "jump": 1.05,
+      "receive": 1.0,
+      "block": 0.9
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "aoi",
+    "nameKey": "hero.aoi.name",
+    "roleKey": "hero.aoi.role",
+    "abilityId": "boost",
+    "starter": false,
+    "unlock": {
+      "type": "stars",
+      "stars": 16
+    },
+    "stats": {
+      "speed": 1.02,
+      "power": 1.02,
+      "jump": 1.02,
+      "receive": 1.02,
+      "block": 1.02
+    },
+    "skins": [
+      "default"
+    ]
+  },
+  {
+    "id": "kaito",
+    "nameKey": "hero.kaito.name",
+    "roleKey": "hero.kaito.role",
+    "abilityId": "team_buff",
+    "starter": false,
+    "unlock": {
+      "type": "boss",
+      "match": "c10"
+    },
+    "stats": {
+      "speed": 1.05,
+      "power": 1.08,
+      "jump": 1.05,
+      "receive": 1.05,
+      "block": 1.05
+    },
+    "skins": [
+      "default"
+    ]
+  }
+]

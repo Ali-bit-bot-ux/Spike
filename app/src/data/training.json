@@ -1,0 +1,5 @@
+[
+  {"id": "serve", "nameKey": "training.serve.name", "hintKey": "training.serve.hint", "shots": 10, "stars": [4, 6, 8], "strongFor3": 0, "reward": 30},
+  {"id": "spike", "nameKey": "training.spike.name", "hintKey": "training.spike.hint", "shots": 10, "stars": [3, 5, 7], "strongFor3": 3, "reward": 30},
+  {"id": "receive", "nameKey": "training.receive.name", "hintKey": "training.receive.hint", "shots": 10, "stars": [4, 6, 8], "strongFor3": 0, "reward": 30}
+]

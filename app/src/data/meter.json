@@ -1,0 +1,11 @@
+{
+  "max": 100,
+  "charge": {
+    "receive": 8,
+    "set": 10,
+    "spike": 14,
+    "block": 16,
+    "point": 20
+  },
+  "aiActivateDelay": 0.6
+}
